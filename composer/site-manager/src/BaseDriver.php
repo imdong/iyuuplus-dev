@@ -111,6 +111,14 @@ abstract class BaseDriver implements DownloaderInterface, DownloaderLinkInterfac
     }
 
     /**
+     * 获取 Cookie 直下的相对地址模板，站点驱动可重写。
+     */
+    protected function getCookieDownloadUri(): string
+    {
+        return 'download.php?id={id}';
+    }
+
+    /**
      * 生成下载种子的完整的URL
      * @param Torrent $torrent
      * @return string
@@ -119,8 +127,18 @@ abstract class BaseDriver implements DownloaderInterface, DownloaderLinkInterfac
     public function downloadLink(Torrent $torrent): string
     {
         try {
-            $isCookieRequired = $this->getConfig()->isCookieRequired();
-            $domain = $this->getConfig()->parseDomain();
+            $config = $this->getConfig();
+            $domain = $config->parseDomain();
+            if ((string)$config->getOptions('cookie_download') === '1') {
+                if (trim((string)$config->cookie) === '') {
+                    throw new InvalidArgumentException('Cookie 直下需要配置 Cookie');
+                }
+                $uri = str_replace('{id}', (string)$torrent->torrent_id, $this->getCookieDownloadUri());
+                $torrent->setDownload($domain . '/' . ltrim($uri, '/'), true);
+                return $torrent->download;
+            }
+
+            $isCookieRequired = $config->isCookieRequired();
             $uri = $this->getConfig()->parseUri();
             $url_replace = $this->parseReplace($torrent);
             $url_join = $this->getConfig()->parseJoinQueryString();
