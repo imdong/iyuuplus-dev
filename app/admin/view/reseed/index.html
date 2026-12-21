@@ -308,6 +308,23 @@
             }, {
                 title: "异常信息", align: "center",
                 field: "message",
+                templet: function (d) {
+                    const message = d.message || "";
+                    if (!/<(?:\/?[a-z][^>]*|!--[\s\S]*?--)>/i.test(message)) {
+                        return util.escape(message);
+                    }
+
+                    // 仅在列表中提取可读文本，保留原始异常信息供编辑。
+                    const template = document.createElement("template");
+                    template.innerHTML = message;
+                    const content = template.content;
+                    content.querySelectorAll("title, style, script, noscript").forEach(el => el.remove());
+                    content.querySelectorAll("br, p, div, li, tr, h1, h2, h3, h4, h5, h6").forEach(el => {
+                        el.before(" ");
+                        el.after(" ");
+                    });
+                    return util.escape(content.textContent.replace(/\s+/g, " ").trim());
+                }
             }, {
                 title: "创建时间", align: "center",
                 field: "created_at",
