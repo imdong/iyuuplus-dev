@@ -253,7 +253,7 @@ abstract class BaseDriver implements DownloaderInterface, DownloaderLinkInterfac
     protected function doDownloadMetadata(Curl $curl, SpiderTorrents $spiderTorrents): void
     {
         if ($spiderTorrents->isCookieRequired()) {
-            $curl->setCookies($this->getConfig()->get('cookie'));
+            $this->applyDownloadCookie($curl);
         }
         $curl->get($spiderTorrents->download);
     }
@@ -279,10 +279,19 @@ abstract class BaseDriver implements DownloaderInterface, DownloaderLinkInterfac
     {
         $url = $torrent->download ?: $this->downloadLink($torrent);
         if (empty($torrent->download) || $torrent->downloadCookieRequired) {
-            $curl->setCookies($this->getConfig()->get('cookie'));
+            $this->applyDownloadCookie($curl);
         }
 
         $curl->get($url);
+    }
+
+    private function applyDownloadCookie(Curl $curl): void
+    {
+        $curl->setCookies($this->getConfig()->get('cookie'));
+        $ua = function_exists('iyuu_cookie_download_user_agent') ? iyuu_cookie_download_user_agent() : '';
+        if ($ua !== '') {
+            $curl->setUserAgent($ua);
+        }
     }
 
     /**

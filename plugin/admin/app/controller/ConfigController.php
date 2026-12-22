@@ -64,6 +64,8 @@ class ConfigController extends Base
         $config['iyuu_config']['cloud_access_token'] = getenv('CLOUD_ACCESS_TOKEN') ?: '';
         $config['iyuu_config']['cloud_sn'] = getenv('CLOUD_SN') ?: '';
 
+        $config['cookie_download'] ??= ['user_agent' => ''];
+
         return $config;
     }
 
@@ -114,6 +116,13 @@ class ConfigController extends Base
                     $data[$section]['listen_ipv6'] = (bool)update_env_value('IYUU_LISTEN_IPV6', empty($items['listen_ipv6']) ? '0' : '1');
                     $data[$section]['cloud_access_token'] = update_env_value('CLOUD_ACCESS_TOKEN', empty($items['cloud_access_token']) ? '' : $items['cloud_access_token']);
                     $data[$section]['cloud_sn'] = update_env_value('CLOUD_SN', empty($items['cloud_sn']) ? '' : $items['cloud_sn']);
+                    break;
+                case 'cookie_download':
+                    $ua = $items['user_agent'] ?? '';
+                    if (!is_string($ua) || strlen($ua) > 1024 || preg_match('/[\x00-\x1f\x7f]/', $ua)) {
+                        throw new BusinessException('User-Agent 不能包含控制字符，长度不能超过 1024 字节');
+                    }
+                    $data[$section]['user_agent'] = trim($ua);
                     break;
                 case 'theme':
                     $data[$section]['defaultColor'] = Util::filterNum($items['defaultColor'] ?? '2');
