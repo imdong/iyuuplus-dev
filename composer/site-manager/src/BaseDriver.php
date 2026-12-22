@@ -313,7 +313,14 @@ abstract class BaseDriver implements DownloaderInterface, DownloaderLinkInterfac
      */
     public function throwException(Curl $curl): void
     {
-        $errmsg = $curl->error_message ?: 'error_message为空:' . json_encode([$curl->http_status_code, $curl->response_headers, $curl->response], JSON_UNESCAPED_UNICODE);
+        $errmsg = $curl->error_message;
+        if (!$errmsg) {
+            $errmsg = "HTTP {$curl->http_status_code}";
+            // 保留原始 HTML，供后续提取页面文本。
+            if (is_string($curl->response) && $curl->response !== '') {
+                $errmsg .= "\n" . $curl->response;
+            }
+        }
         if (302 === $curl->http_status_code) {
             if ($this->getConfig()->isCookieRequired()) {
                 $errmsg .= ' Cookie过期';
