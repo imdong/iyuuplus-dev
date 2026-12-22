@@ -106,6 +106,12 @@ function iyuu_user_agent(): string
     return 'IYUUPlus /' . iyuu_version();
 }
 
+function iyuu_cookie_download_user_agent(): string
+{
+    $config = Option::where('name', 'system_config')->value('value');
+    return json_decode($config ?: '{}', true)['cookie_download']['user_agent'] ?? '';
+}
+
 /**
  * 是否为IYUU的token格式
  * @param string $token

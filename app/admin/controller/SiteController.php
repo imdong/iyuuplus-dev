@@ -184,6 +184,9 @@ class SiteController extends Crud
             Site::backupToJson($this->model);
             // trim过滤首尾空白字符 david 2024年11月9日23:45:25
             $options = $data['options'] ?? [];
+            if (($options['cookie_download'] ?? 0) == 1 && trim($data['cookie'] ?? '') === '') {
+                throw new BusinessException('请先填写 Cookie 再开启 Cookie 直下');
+            }
             if (!empty($options)) {
                 $data['options'] = array_map(function ($item) {
                     return is_string($item) || is_numeric($item) ? trim($item) : $item;
